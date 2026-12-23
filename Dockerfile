@@ -1,18 +1,16 @@
-# Build from the textileone folder: docker build -f server-mongo/Dockerfile .
+# Backend-only image. Build from this folder: docker build .
 FROM public.ecr.aws/docker/library/node:22-slim AS build
 WORKDIR /src
-COPY server-mongo/package*.json server-mongo/
-COPY web/package*.json web/
-RUN cd server-mongo && npm install --no-audit --no-fund && cd ../web && npm ci --no-audit --no-fund
-COPY server-mongo server-mongo
-COPY web web
-RUN cd web && npm run build && cd ../server-mongo && npm run build && npm prune --omit=dev
+COPY package*.json ./
+RUN npm install --no-audit --no-fund
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
 FROM public.ecr.aws/docker/library/node:22-slim
-ENV NODE_ENV=production WEB_DIR=/app/web
+ENV NODE_ENV=production
 WORKDIR /app/server
-COPY --from=build /src/server-mongo/node_modules node_modules
-COPY --from=build /src/server-mongo/dist dist
-COPY --from=build /src/web/dist /app/web
+COPY --from=build /src/node_modules node_modules
+COPY --from=build /src/dist dist
 USER node
 EXPOSE 8080
 CMD ["node","dist/main.js"]

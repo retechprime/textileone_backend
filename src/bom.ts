@@ -434,3 +434,4 @@ export class BomController {
   @Post('packing/:no/dispatch') ship(@Me() u: User, @Param('no') no: string, @Body() b: unknown) { need(u, 'dispatch'); const d = parse(ShipIn, b); return tx((c) => dispatch(c, u, no, d)); }
   @Post('invoices/:no/pay') pay(@Me() u: User, @Param('no') no: string, @Body() b: unknown) { need(u, 'finance'); const d = parse(z.object({ amount: pos }), b); return tx((c) => pay(c, u, no, d.amount)); }
 }
+
